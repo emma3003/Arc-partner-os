@@ -40,7 +40,7 @@ export function EconomicsPanel({
         </div>
         <div className="rounded-xl bg-card p-3">
           <div className="label">Margin per member</div>
-          <div className={`text-2xl font-bold ${margin < 0 ? "text-bad" : "text-ink"}`}>
+          <div className={`text-3xl font-normal tracking-[-0.03em] tabular-nums ${margin < 0 ? "text-bad" : "text-ink"}`}>
             {Number(rev) > 0 && cost ? `${fmtGBP(margin)} · ${pct.toFixed(0)}%` : "—"}
           </div>
         </div>

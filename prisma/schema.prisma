@@ -281,6 +281,9 @@ model Deal {
   checkInSchedule   Json                  @default("{}")
   internalEconomics Json                  @default("{}")
   improvementLog    Json                  @default("[]")
+  highlights        Json                  @default("[]")
+  launchKit         Json?
+  lastCheckIn       DateTime?
   createdAt         DateTime              @default(now())
   snapshots         PerformanceSnapshot[]
 

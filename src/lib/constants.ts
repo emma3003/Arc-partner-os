@@ -71,3 +71,13 @@ export const ARC = {
   monthlyBilledAnnually: 24.92,
   retestFrom: 39,
 };
+
+export const EVENT_TYPES: Record<import("@prisma/client").EventType, { label: string; color: string }> = {
+  RUN_CLUB: { label: "Run club", color: "#A24E2E" },
+  HYROX: { label: "Hyrox", color: "#1B1A17" },
+  TALK: { label: "Talk", color: "#3B5B8C" },
+  CONFERENCE: { label: "Conference", color: "#6B4E8A" },
+  NETWORKING: { label: "Networking", color: "#8A6A1F" },
+  AWARDS: { label: "Awards", color: "#9C3D6B" },
+  PARTNER_ACTIVATION: { label: "Partner activation", color: "#2F5D4A" },
+};

@@ -16,28 +16,29 @@ export function StageBadge({ stage }: { stage: Stage }) {
     stage === "LOST" || stage === "ENDED"
       ? "bg-[#F3E2DE] text-bad"
       : stage === "TRACKING" || stage === "MAINTAINING" || stage === "SIGNED" || stage === "RENEWED"
-        ? "bg-[#DDE8E2] text-ok"
-        : "bg-panel text-ink";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${tone}`}>{STAGES[stage].label}</span>;
+        ? "bg-[#E4E9D6] text-olive"
+        : "bg-panel/80 text-ink";
+  return <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] ${tone}`}>{STAGES[stage].label}</span>;
 }
 
 export function FitScore({ value }: { value: number }) {
   return (
     <span className="inline-flex items-center gap-0.5" title={`Fit ${value}/5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={`h-1.5 w-3 rounded-full ${i <= Math.round(value) ? "bg-accent" : "bg-line"}`} />
+        <span key={i} className={`h-1.5 w-3 rounded-full ${i <= Math.round(value) ? "bg-olive" : "bg-line"}`} />
       ))}
       <span className="ml-1 text-xs text-muted">{value.toFixed(1)}</span>
     </span>
   );
 }
 
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: React.ReactNode }) {
+export function PageHeader({ title, subtitle, kicker, children }: { title: React.ReactNode; subtitle?: string; kicker?: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted">{subtitle}</p>}
+        {kicker && <div className="kicker mb-3">{kicker}</div>}
+        <h1 className="text-4xl md:text-[52px]">{title}</h1>
+        {subtitle && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </div>
@@ -48,7 +49,7 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
   return (
     <div className="card">
       <div className="label">{label}</div>
-      <div className="text-3xl font-bold text-ink">{value}</div>
+      <div className="mt-2 text-4xl font-normal tracking-[-0.03em] text-ink tabular-nums">{value}</div>
       {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
     </div>
   );
@@ -56,9 +57,9 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
 
 export function Unverified({ verified }: { verified?: boolean }) {
   return verified ? (
-    <span className="rounded-full bg-[#DDE8E2] px-2 py-0.5 text-[11px] font-medium text-ok">Verified</span>
+    <span className="chip-optimal">Verified</span>
   ) : (
-    <span className="rounded-full bg-[#F4EBD6] px-2 py-0.5 text-[11px] font-medium text-warn">Unverified</span>
+    <span className="inline-flex items-center rounded-md bg-[#F4EBD6] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-warn">Unverified</span>
   );
 }
 

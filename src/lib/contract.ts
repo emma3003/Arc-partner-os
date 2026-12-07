@@ -147,10 +147,10 @@ export async function buildContractDocx(type: TemplateType, t: ContractTerms): P
 }
 
 /** Standard PDF fonts only cover WinAnsi; swap characters they can't draw. */
-const safe = (s: string) =>
-  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[^\x00-\xFF]/g, "");
+export const safe = (s: string) =>
+  s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/[^\x00-\xFF\u2022]/g, "");
 
-function wrap(text: string, font: PDFFont, size: number, width: number) {
+export function wrap(text: string, font: PDFFont, size: number, width: number) {
   const words = safe(text).split(/\s+/);
   const lines: string[] = [];
   let line = "";

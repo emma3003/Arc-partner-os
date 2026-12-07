@@ -625,11 +625,12 @@ export async function seedDatabase(prisma: PrismaClient) {
     where: { id: bw },
     data: {
       successMetrics: [
-        { metric: "Members acquired", target: 200, current: 236 },
+        { metric: "Members acquired", target: 200, current: 240 },
         { metric: "Listing click-through", target: 3, current: 4.1 },
       ],
       renewalDate: daysAhead(40),
       checkInSchedule: { cadence: "quarterly", nextCheckIn: daysAhead(12).toISOString() },
+      highlights: ["Passed the 200-member target ahead of schedule", "Arc featured as an offer of the month in their January newsletter (sample)"],
     },
   });
   for (let m = 0; m < 6; m++) {
