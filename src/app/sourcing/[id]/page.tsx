@@ -44,7 +44,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
           ← Sourcing
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl">{p.name}</h1>
+          <h1 className="text-4xl md:text-5xl">{p.name}</h1>
           <StageBadge stage={p.stage} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">
@@ -76,17 +76,17 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card py-4">
           <div className="label">Outreach</div>
-          <div className="text-2xl font-bold text-ink">
+          <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">
             {p.outreach.length} <span className="text-sm font-normal text-muted">messages · {replies} replies</span>
           </div>
         </div>
         <div className="card py-4">
           <div className="label">Days since first contact</div>
-          <div className="text-2xl font-bold text-ink">{hasOutreach ? daysBetween(firstContact(p), new Date()) : "—"}</div>
+          <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{hasOutreach ? daysBetween(firstContact(p), new Date()) : "—"}</div>
         </div>
         <div className="card py-4">
           <div className="label">Expected close</div>
-          <div className="text-2xl font-bold text-ink">{fmtDate(p.expectedCloseDate)}</div>
+          <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{fmtDate(p.expectedCloseDate)}</div>
         </div>
       </div>
 

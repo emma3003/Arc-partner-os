@@ -32,10 +32,10 @@ export default async function MaintainingPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/tracking/${d.id}`} className="text-lg font-bold hover:text-accent">
+                    <Link href={`/tracking/${d.id}`} className="text-lg font-medium hover:text-accent">
                       {d.partner.name}
                     </Link>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${h.status === "strong" ? "bg-[#DDE8E2] text-ok" : "bg-panel text-ink"}`}>
+                    <span className={h.status === "strong" ? "chip-optimal" : "inline-flex rounded-md bg-panel px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-ink"}>
                       {h.status === "strong" ? "Strong" : "On track"}
                     </span>
                     <StageBadge stage={d.partner.stage} />
@@ -109,10 +109,10 @@ export default async function MaintainingPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/tracking/${d.id}`} className="text-lg font-bold hover:text-accent">
+                    <Link href={`/tracking/${d.id}`} className="text-lg font-medium hover:text-accent">
                       {d.partner.name}
                     </Link>
-                    <span className="rounded-full bg-[#F3E2DE] px-2 py-0.5 text-[11px] font-medium text-bad">Weak</span>
+                    <span className="chip-alert">Weak</span>
                   </div>
                   <div className="mt-1">
                     <CategoryTag category={d.partner.category} />

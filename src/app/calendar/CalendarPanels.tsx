@@ -195,7 +195,7 @@ function NewsCard({ n }: { n: Scored }) {
             </button>
           ) : (
             <>
-              <button className="flex h-9 w-9 items-center justify-center rounded-full bg-[#DDE8E2] text-ok hover:brightness-95" title="Relevant (mark read)" aria-label="Relevant" onClick={() => mark("READ")}>
+              <button className="flex h-9 w-9 items-center justify-center rounded-full bg-lime text-ok hover:brightness-95" title="Relevant (mark read)" aria-label="Relevant" onClick={() => mark("READ")}>
                 ✓
               </button>
               <button className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3E2DE] text-bad hover:brightness-95" title="Not relevant" aria-label="Not relevant" onClick={() => mark("NOT_RELEVANT")}>
@@ -309,7 +309,7 @@ export function KeywordsEditor({ keywords, weights }: { keywords: string[]; weig
           <div className="label mt-2">Learned from your ticks and crosses</div>
           <div className="flex flex-wrap gap-1.5">
             {weights.map(([k, w]) => (
-              <span key={k} className={`rounded-full px-2 py-0.5 text-[11px] ${w > 0 ? "bg-[#DDE8E2] text-ok" : "bg-[#F3E2DE] text-bad"}`}>
+              <span key={k} className={`rounded-full px-2 py-0.5 text-[11px] ${w > 0 ? "bg-lime text-ok" : "bg-[#F3E2DE] text-bad"}`}>
                 {k.replace(/^topic:/, "").replace(/^source:/, "source: ")} {w > 0 ? "+" : ""}
                 {w.toFixed(1)}
               </span>

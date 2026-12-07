@@ -4,7 +4,7 @@ import { closeAverages, firstContact, LIVE_STAGES, OPEN_STAGES, pipelineValue, p
 import { fmtGBP } from "@/lib/format";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { Timeline } from "@/components/Timeline";
-import { PageHeader, Stat } from "@/components/ui";
+import { Stat } from "@/components/ui";
 
 export default async function Dashboard() {
   const partners = await prisma.partner.findMany({ orderBy: [{ priorityRank: { sort: "asc", nulls: "last" } }, { fitScore: "desc" }] });
@@ -39,7 +39,13 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Dashboard" subtitle="Your partnership pipeline at a glance. Drag cards between columns to move a partner's stage." />
+      <section className="texture-olive relative overflow-hidden rounded-[32px] px-7 py-10 md:px-10 md:py-14">
+        <div className="kicker text-[#4A5A2A]">Arc Partner OS · {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div>
+        <h1 className="mt-3 max-w-2xl text-4xl md:text-[56px]">
+          <span className="text-[#6F7B4E]">{live.length} live partners,</span> {open.length} in the pipeline
+        </h1>
+        <p className="mt-4 max-w-lg text-[15px] text-[#3D4724]">Drag cards between columns to move a partner&apos;s stage. Everything else lives in the tabs above.</p>
+      </section>
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Open pipeline" value={open.length} hint={`${partners.length} partners in total`} />

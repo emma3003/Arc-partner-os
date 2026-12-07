@@ -73,7 +73,7 @@ export function ArchetypeEditor({ archetype, all, versions, aiEnabled }: Props) 
           </div>
           <div>
             <label className="label">Name</label>
-            <input className="input text-lg font-bold" value={name} onChange={(e) => setName(e.target.value)} />
+            <input className="input text-lg font-medium" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div>
             <label className="label">Description</label>

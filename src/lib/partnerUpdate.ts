@@ -7,6 +7,7 @@ import { MODEL_TYPES } from "./models";
 import type { Metric } from "./deals";
 import { fmtDate } from "./format";
 import { wrap } from "./contract";
+import { brandFile, pptxData, pptxWordmark } from "./brandAssets";
 
 /**
  * Partner-facing update. Built only from fields that are safe to share:
@@ -101,12 +102,23 @@ export async function buildUpdatePdf(c: UpdateContent): Promise<Buffer> {
     text(t, { font: bold, size: 14, color: ink, gap: 8 });
   };
 
-  text("Arc", { font: bold, size: 16, color: ink, gap: 18 });
-  text("PARTNERSHIP UPDATE", { font: bold, size: 9, color: accent, gap: 4 });
-  text(`Arc × ${c.partnerName}`, { font: bold, size: 26, color: ink, gap: 6 });
+  const olive = await pdf.embedJpg(brandFile("olive.jpg"));
+  const star = await pdf.embedPng(brandFile("asterisk.png"));
+  const bandH = 232;
+  const bandW = PW - 32;
+  // cover the band with the texture (crop by scaling to width)
+  const sc = Math.max(bandW / olive.width, bandH / olive.height);
+  page.drawImage(olive, { x: 16 + (bandW - olive.width * sc) / 2, y: PH - 16 - bandH + (bandH - olive.height * sc) / 2, width: olive.width * sc, height: olive.height * sc });
+  page.drawRectangle({ x: 0, y: PH - 16 - bandH - 400, width: PW, height: 400, color: bg }); // trim overflow below band
+  page.drawRectangle({ x: 0, y: PH - 16, width: PW, height: 16, color: bg });
+  page.drawImage(star, { x: M, y: y - 16, width: 13, height: 13 });
+  page.drawText("arc", { x: M + 18, y: y - 15, size: 17, font: regular, color: ink });
+  y -= 52;
+  text("PARTNERSHIP UPDATE", { font: regular, size: 8.5, color: hex("#4A5A2A"), gap: 6 });
+  text(`Arc × ${c.partnerName}`, { font: regular, size: 28, color: ink, gap: 30 });
   page.drawCircle({ x: M + 4, y: y - 5, size: 4, color: hex(c.categoryColor) });
-  text(c.categoryLabel, { font: bold, size: 10, color: hex(c.categoryColor), x: M + 14, gap: 2 });
-  text(`${c.period}${c.modelLabel ? ` · ${c.modelLabel}` : ""}`, { size: 10, color: muted, gap: 14 });
+  text(c.categoryLabel, { font: bold, size: 10, color: ink, x: M + 14, gap: 2 });
+  text(`${c.period}${c.modelLabel ? ` · ${c.modelLabel}` : ""}`, { size: 10, color: hex("#3D4724"), gap: 40 });
 
   if (c.headline.length) {
     const cw = (W - 12 * (c.headline.length - 1)) / c.headline.length;
@@ -170,10 +182,10 @@ export async function buildUpdatePptx(c: UpdateContent): Promise<Buffer> {
   const frame = (title: string, kicker: string) => {
     const s = p.addSlide();
     s.background = { color: C.bg };
-    s.addText("Arc", { x: 0.6, y: 0.35, w: 2, h: 0.4, fontFace: F, fontSize: 16, bold: true, color: C.ink });
+    pptxWordmark(s, 0.6, 0.38, { size: 14 });
     s.addText(`Arc × ${c.partnerName}`, { x: 7.7, y: 0.35, w: 5, h: 0.4, fontFace: F, fontSize: 10, color: C.muted, align: "right" });
-    s.addText(kicker.toUpperCase(), { x: 0.6, y: 1.0, w: 10, h: 0.3, fontFace: F, fontSize: 11, color: C.accent, bold: true, charSpacing: 2 });
-    s.addText(title, { x: 0.6, y: 1.3, w: 12, h: 0.9, fontFace: F, fontSize: 32, bold: true, color: C.ink });
+    s.addText(kicker.toUpperCase(), { x: 0.6, y: 1.0, w: 10, h: 0.3, fontFace: "DM Mono", fontSize: 10, color: "9A917F", charSpacing: 3 });
+    s.addText(title, { x: 0.6, y: 1.3, w: 12, h: 0.9, fontFace: F, fontSize: 34, color: C.ink, charSpacing: -0.5 });
     return s;
   };
   const card = (s: PptxGenJS.Slide, x: number, y: number, w: number, h: number) =>
@@ -182,13 +194,13 @@ export async function buildUpdatePptx(c: UpdateContent): Promise<Buffer> {
 
   {
     const s = p.addSlide();
-    s.background = { color: C.bg };
-    s.addText("Arc", { x: 0.6, y: 0.5, w: 3, h: 0.6, fontFace: F, fontSize: 24, bold: true, color: C.ink });
-    s.addText(`Arc × ${c.partnerName}`, { x: 0.6, y: 2.3, w: 12, h: 1.2, fontFace: F, fontSize: 48, bold: true, color: C.ink });
-    s.addText("Partnership update", { x: 0.6, y: 3.5, w: 12, h: 0.6, fontFace: F, fontSize: 22, color: C.body });
+    s.background = { data: pptxData("olive.jpg") };
+    pptxWordmark(s, 0.6, 0.55, { size: 20 });
+    s.addText(`Arc × ${c.partnerName}`, { x: 0.6, y: 2.3, w: 12, h: 1.2, fontFace: F, fontSize: 52, color: C.ink, charSpacing: -1 });
+    s.addText("Partnership update", { x: 0.6, y: 3.5, w: 12, h: 0.6, fontFace: F, fontSize: 22, color: "3D4724" });
     s.addShape(p.ShapeType.ellipse, { x: 0.6, y: 4.4, w: 0.25, h: 0.25, fill: { color: cat }, line: { color: cat } });
-    s.addText(c.categoryLabel, { x: 0.95, y: 4.32, w: 6, h: 0.4, fontFace: F, fontSize: 14, color: cat, bold: true });
-    s.addText(c.period, { x: 0.6, y: 6.6, w: 8, h: 0.4, fontFace: F, fontSize: 12, color: C.muted });
+    s.addText(c.categoryLabel, { x: 0.95, y: 4.32, w: 6, h: 0.4, fontFace: F, fontSize: 14, color: C.ink, bold: true });
+    s.addText(c.period.toUpperCase(), { x: 0.6, y: 6.6, w: 8, h: 0.4, fontFace: "DM Mono", fontSize: 10, color: "F2F0EC", charSpacing: 2 });
   }
   {
     const s = frame("Results so far", "Together");

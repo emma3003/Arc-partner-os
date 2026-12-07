@@ -13,7 +13,7 @@ export default async function SettingsPage() {
         <div className="font-medium text-ink">{label}</div>
         <div className="text-sm text-muted">{detail}</div>
       </div>
-      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${ok ? "bg-[#DDE8E2] text-ok" : "bg-[#F4EBD6] text-warn"}`}>{ok ? "On" : "Off"}</span>
+      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${ok ? "bg-lime text-ok" : "bg-[#F4EBD6] text-warn"}`}>{ok ? "On" : "Off"}</span>
     </div>
   );
   return (

@@ -169,21 +169,21 @@ export default async function AnalyticsPage() {
             <div className="grid gap-4 sm:grid-cols-4">
               <div>
                 <div className="label">Total sign-ups</div>
-                <div className="text-2xl font-bold text-ink">{mem.totals.a + mem.totals.u}</div>
+                <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{mem.totals.a + mem.totals.u}</div>
               </div>
               <div>
                 <div className="label">Partner-attributed</div>
-                <div className="text-2xl font-bold text-ink">
+                <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">
                   {mem.totals.a} <span className="text-sm font-normal text-muted">({Math.round((mem.totals.a / Math.max(mem.totals.a + mem.totals.u, 1)) * 100)}%)</span>
                 </div>
               </div>
               <div>
                 <div className="label">Unattributed</div>
-                <div className="text-2xl font-bold text-ink">{mem.totals.u}</div>
+                <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{mem.totals.u}</div>
               </div>
               <div>
                 <div className="label">Revenue</div>
-                <div className="text-2xl font-bold text-ink">{fmtGBP(mem.totals.r)}</div>
+                <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{fmtGBP(mem.totals.r)}</div>
               </div>
             </div>
             <MembershipChart data={mem.series} launches={launches} />

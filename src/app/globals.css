@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/*
+ * Arc brand, after myarc.com: warm off-white surfaces, big soft rounded cards,
+ * light large headings, mono uppercase labels, ink buttons, lime "optimal" chips
+ * and olive greens from the brand imagery. Terracotta stays the accent.
+ */
 @theme {
   --color-bg: #F2F0EC;
   --color-panel: #E6E1D6;
@@ -7,29 +12,40 @@
   --color-ink: #1B1A17;
   --color-body: #4A4740;
   --color-muted: #7A756A;
+  --color-taupe: #9A917F;
   --color-accent: #A24E2E;
   --color-accent-dark: #E39A72;
-  --color-line: #DDD7CA;
-  --color-ok: #2F5D4A;
+  --color-line: #E2DDD2;
+  --color-lime: #DDEE95;
+  --color-olive: #3E5A1C;
+  --color-ok: #3E5A1C;
   --color-warn: #8A6A1F;
   --color-bad: #A23B2E;
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 16px;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
+  --radius-card: 24px;
 }
 
 html, body { background: var(--color-bg); color: var(--color-body); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, h4 { color: var(--color-ink); font-weight: 700; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { color: var(--color-ink); font-weight: 500; letter-spacing: -0.02em; }
+h1 { font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; }
 
-@utility card { @apply bg-card rounded-[16px] border border-line/60 p-5; }
-@utility panel { @apply bg-panel rounded-[16px] p-5; }
-@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer; }
-@utility btn-primary { @apply btn bg-accent text-white hover:bg-[#8C4227]; }
-@utility btn-secondary { @apply btn bg-panel text-ink hover:bg-[#DCD6C9]; }
-@utility btn-ghost { @apply btn text-body hover:bg-panel; }
+@utility card { @apply bg-card rounded-[24px] border border-line/50 p-6; }
+@utility panel { @apply bg-panel/70 rounded-[24px] p-6; }
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer; }
+@utility btn-primary { @apply btn bg-ink text-white hover:bg-[#33312C]; }
+@utility btn-secondary { @apply btn border border-ink/20 bg-card text-ink hover:border-ink/50; }
+@utility btn-ghost { @apply btn text-body hover:bg-panel/70; }
 @utility btn-danger { @apply btn text-bad hover:bg-[#F3E2DE]; }
-@utility input { @apply w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-accent; }
-@utility label { @apply block text-xs font-medium uppercase tracking-wide text-muted mb-1; }
-@utility chip { @apply inline-flex items-center gap-1 rounded-full bg-panel px-3 py-1 text-xs text-ink; }
-@utility th { @apply text-left text-xs font-medium uppercase tracking-wide text-muted px-3 py-2; }
+@utility input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink/40; }
+@utility label { @apply block font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted mb-1.5; }
+@utility kicker { @apply font-mono text-xs uppercase tracking-[0.1em] text-taupe; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full bg-panel/80 px-3 py-1 text-xs text-ink; }
+@utility chip-optimal { @apply inline-flex items-center gap-1 rounded-md bg-lime px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-olive; }
+@utility th { @apply text-left font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted px-3 py-2.5; }
 @utility td { @apply px-3 py-3 text-sm align-top; }
+@utility texture-olive { background: #6E8A3A url("/brand/olive.jpg") center / cover no-repeat; }
+@utility texture-sand { background: #B39A78 url("/brand/sand.jpg") center / cover no-repeat; }
+@utility texture-orange { background: #D9672E url("/brand/orange.jpg") center / cover no-repeat; }
+@utility chip-alert { @apply inline-flex items-center gap-1 rounded-md bg-[#F3E2DE] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-bad; }

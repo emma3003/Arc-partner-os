@@ -1,6 +1,7 @@
 import "server-only";
 import PptxGenJS from "pptxgenjs";
 import type { ProposalContent, ProposalOption } from "./proposal";
+import { pptxData, pptxWordmark } from "./brandAssets";
 
 const C = { bg: "F2F0EC", panel: "E6E1D6", card: "FBFAF7", ink: "1B1A17", body: "4A4740", muted: "7A756A", accent: "A24E2E", accentDark: "E39A72" };
 const FONT = "DM Sans";
@@ -17,10 +18,10 @@ export async function buildProposalPptx(c: ProposalContent): Promise<Buffer> {
   const frame = (title: string, kicker?: string) => {
     const s = pptx.addSlide();
     s.background = { color: C.bg };
-    s.addText("Arc", { x: 0.6, y: 0.35, w: 2, h: 0.4, fontFace: FONT, fontSize: 16, bold: true, color: C.ink });
+    pptxWordmark(s, 0.6, 0.38, { size: 14 });
     s.addText(`Arc × ${c.partnerName}`, { x: W - 5.6, y: 0.35, w: 5, h: 0.4, fontFace: FONT, fontSize: 10, color: C.muted, align: "right" });
-    if (kicker) s.addText(kicker.toUpperCase(), { x: 0.6, y: 1.0, w: 10, h: 0.3, fontFace: FONT, fontSize: 11, color: C.accent, bold: true, charSpacing: 2 });
-    s.addText(title, { x: 0.6, y: 1.3, w: 12, h: 0.9, fontFace: FONT, fontSize: 32, bold: true, color: C.ink });
+    if (kicker) s.addText(kicker.toUpperCase(), { x: 0.6, y: 1.0, w: 10, h: 0.3, fontFace: "DM Mono", fontSize: 10, color: "9A917F", charSpacing: 3 });
+    s.addText(title, { x: 0.6, y: 1.3, w: 12, h: 0.9, fontFace: FONT, fontSize: 34, color: C.ink, charSpacing: -0.5 });
     return s;
   };
   const bullets = (items: string[], size = 18) => items.map((t) => ({ text: t, options: { bullet: { indent: 18 }, breakLine: true, paraSpaceAfter: 10 } })) as PptxGenJS.TextProps[];
@@ -30,14 +31,14 @@ export async function buildProposalPptx(c: ProposalContent): Promise<Buffer> {
   // 1. Cover
   {
     const s = pptx.addSlide();
-    s.background = { color: C.bg };
-    s.addText("Arc", { x: 0.6, y: 0.5, w: 3, h: 0.6, fontFace: FONT, fontSize: 24, bold: true, color: C.ink });
-    s.addText(`Arc × ${c.partnerName}`, { x: 0.6, y: 2.3, w: 12, h: 1.2, fontFace: FONT, fontSize: 48, bold: true, color: C.ink });
-    s.addText("A partnership proposal", { x: 0.6, y: 3.5, w: 12, h: 0.6, fontFace: FONT, fontSize: 22, color: C.body });
+    s.background = { data: pptxData("olive.jpg") };
+    pptxWordmark(s, 0.6, 0.55, { size: 20 });
+    s.addText(`Arc × ${c.partnerName}`, { x: 0.6, y: 2.3, w: 12, h: 1.2, fontFace: FONT, fontSize: 52, color: C.ink, charSpacing: -1 });
+    s.addText("A partnership proposal", { x: 0.6, y: 3.5, w: 12, h: 0.6, fontFace: FONT, fontSize: 22, color: "3D4724" });
     s.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.4, w: 0.25, h: 0.25, fill: { color: cat }, line: { color: cat } });
-    s.addText(c.categoryLabel, { x: 0.95, y: 4.32, w: 6, h: 0.4, fontFace: FONT, fontSize: 14, color: cat, bold: true });
-    s.addText(`${c.date} · v${c.version}`, { x: 0.6, y: 6.6, w: 6, h: 0.4, fontFace: FONT, fontSize: 12, color: C.muted });
-    s.addText("Doctor-led preventative health", { x: W - 6.6, y: 6.6, w: 6, h: 0.4, fontFace: FONT, fontSize: 12, color: C.muted, align: "right" });
+    s.addText(c.categoryLabel, { x: 0.95, y: 4.32, w: 6, h: 0.4, fontFace: FONT, fontSize: 14, color: C.ink, bold: true });
+    s.addText(`${c.date} · v${c.version}`.toUpperCase(), { x: 0.6, y: 6.6, w: 6, h: 0.4, fontFace: "DM Mono", fontSize: 10, color: "F2F0EC", charSpacing: 2 });
+    s.addText("DOCTOR-LED PREVENTATIVE HEALTH", { x: W - 6.6, y: 6.6, w: 6, h: 0.4, fontFace: "DM Mono", fontSize: 10, color: "F2F0EC", align: "right", charSpacing: 2 });
   }
 
   // 2. Why us / why you
@@ -104,9 +105,9 @@ export async function buildProposalPptx(c: ProposalContent): Promise<Buffer> {
   {
     const s = pptx.addSlide();
     s.background = { color: C.ink };
-    s.addText("Arc", { x: 0.6, y: 0.35, w: 2, h: 0.4, fontFace: FONT, fontSize: 16, bold: true, color: C.bg });
-    s.addText("NEXT STEPS", { x: 0.6, y: 1.0, w: 10, h: 0.3, fontFace: FONT, fontSize: 11, color: C.accentDark, bold: true, charSpacing: 2 });
-    s.addText("Let's build this together", { x: 0.6, y: 1.3, w: 12, h: 0.9, fontFace: FONT, fontSize: 32, bold: true, color: C.bg });
+    pptxWordmark(s, 0.6, 0.38, { size: 14, light: true });
+    s.addText("NEXT STEPS", { x: 0.6, y: 1.0, w: 10, h: 0.3, fontFace: "DM Mono", fontSize: 10, color: C.accentDark, charSpacing: 3 });
+    s.addText("Let's build this together", { x: 0.6, y: 1.3, w: 12, h: 0.9, fontFace: FONT, fontSize: 34, color: C.bg, charSpacing: -0.5 });
     s.addText(
       c.nextSteps.map((t, i) => ({ text: `${i + 1}.  ${t}`, options: { breakLine: true, paraSpaceAfter: 14 } })),
       { x: 0.6, y: 2.6, w: 12, h: 3.5, fontFace: FONT, fontSize: 22, color: C.bg, valign: "top" },

@@ -30,15 +30,15 @@ export default async function NegotiationList() {
               <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
                 <div>
                   <div className="text-muted">Conversations</div>
-                  <div className="text-lg font-bold text-ink">{p.conversations.length}</div>
+                  <div className="text-lg font-medium text-ink">{p.conversations.length}</div>
                 </div>
                 <div>
                   <div className="text-muted">Days in</div>
-                  <div className="text-lg font-bold text-ink">{p.outreach.length ? daysBetween(firstContact(p), new Date()) : "—"}</div>
+                  <div className="text-lg font-medium text-ink">{p.outreach.length ? daysBetween(firstContact(p), new Date()) : "—"}</div>
                 </div>
                 <div>
                   <div className="text-muted">Proposals</div>
-                  <div className="text-lg font-bold text-ink">{p.proposals.length}</div>
+                  <div className="text-lg font-medium text-ink">{p.proposals.length}</div>
                 </div>
               </div>
               <div className="mt-3 text-xs text-muted">{hero ? `Hero: ${hero.label}` : p.commercialModels.length ? `${p.commercialModels.length} models, no hero yet` : "No models yet"}</div>

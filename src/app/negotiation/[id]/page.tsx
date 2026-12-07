@@ -52,7 +52,7 @@ export default async function NegotiationPage({ params }: { params: Promise<{ id
           ← Negotiation
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl">{p.name}</h1>
+          <h1 className="text-4xl md:text-5xl">{p.name}</h1>
           <StageBadge stage={p.stage} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">
@@ -69,15 +69,15 @@ export default async function NegotiationPage({ params }: { params: Promise<{ id
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card py-4">
           <div className="label">Conversations</div>
-          <div className="text-2xl font-bold text-ink">{p.conversations.length}</div>
+          <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{p.conversations.length}</div>
         </div>
         <div className="card py-4">
           <div className="label">Days since first contact</div>
-          <div className="text-2xl font-bold text-ink">{started ? daysBetween(firstContact(p), new Date()) : "—"}</div>
+          <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">{started ? daysBetween(firstContact(p), new Date()) : "—"}</div>
         </div>
         <div className="card py-4">
           <div className="label">Outcome</div>
-          <div className="text-2xl font-bold text-ink">
+          <div className="text-3xl font-normal tracking-[-0.03em] tabular-nums text-ink">
             {p.deals.length ? "Signed" : p.stage === "LOST" ? "Lost" : "Open"}
           </div>
           {p.stage === "LOST" && p.lostReason && <div className="text-xs text-muted">{p.lostReason}</div>}

@@ -18,7 +18,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           ← Briefs
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl">{p.name}</h1>
+          <h1 className="text-4xl md:text-5xl">{p.name}</h1>
           <StageBadge stage={p.stage} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">

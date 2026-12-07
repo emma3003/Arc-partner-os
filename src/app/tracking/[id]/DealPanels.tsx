@@ -71,7 +71,7 @@ export function CheckInPanel({ dealId, cadence, nextCheckIn, lastCheckIn, overdu
       <h2 className="text-lg">Check-ins</h2>
       <div className="text-sm">
         Next: <b className={overdue ? "text-bad" : "text-ink"}>{fmtDate(nextCheckIn)}</b>
-        {overdue && <span className="ml-2 rounded-full bg-[#F3E2DE] px-2 py-0.5 text-[11px] font-medium text-bad">⚠ Overdue</span>}
+        {overdue && <span className="chip-alert ml-2">Overdue</span>}
         <div className="text-xs text-muted">Last: {fmtDate(lastCheckIn)}</div>
       </div>
       <textarea className="input min-h-16" placeholder="What did you discuss? (saved to the conversation log)" value={note} onChange={(e) => setNote(e.target.value)} />

@@ -40,7 +40,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           ← Tracking
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl">{d.partner.name}</h1>
+          <h1 className="text-4xl md:text-5xl">{d.partner.name}</h1>
           <StageBadge stage={d.partner.stage} />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">

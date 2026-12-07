@@ -28,12 +28,12 @@ export default async function TrackingPage() {
           <Link key={d.id} href={`/tracking/${d.id}`} className="card block space-y-4 transition-colors hover:border-accent/40">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="text-lg font-bold text-ink">{d.partner.name}</div>
+                <div className="text-lg font-medium text-ink">{d.partner.name}</div>
                 <CategoryTag category={d.partner.category} small />
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <StageBadge stage={d.partner.stage} />
-                {h.checkInOverdue && <span className="rounded-full bg-[#F3E2DE] px-2.5 py-0.5 text-xs font-medium text-bad">⚠ Check-in overdue</span>}
+                {h.checkInOverdue && <span className="chip-alert">Check-in overdue</span>}
               </div>
             </div>
             <div className="space-y-3">
