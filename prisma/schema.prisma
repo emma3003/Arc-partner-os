@@ -137,6 +137,7 @@ model Partner {
   stageHistory      Json            @default("[]")
   expectedCloseDate DateTime?
   ownerNotes        String?         @db.Text
+  internalEconomics Json            @default("{}")
   dataIntegration   String?         @db.Text
   nextStep          String?
   lostReason        String?

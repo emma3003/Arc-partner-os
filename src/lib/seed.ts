@@ -1,3 +1,4 @@
+import { scoreModel, partnerFacingSummary, type ModelParams } from "./models";
 import type { PrismaClient, PartnerCategory, Stage, CommercialModelType, OutreachChannel, OutreachOutcome, Relationship } from "@prisma/client";
 
 /**
@@ -24,18 +25,23 @@ function history(stages: [Stage, number][]) {
   return stages.map(([stage, ago]) => ({ stage, at: daysAgo(ago).toISOString() }));
 }
 
-const ARCHETYPE_DESCRIPTION =
+/** Previous seeded text, used to upgrade databases that still have it unedited. */
+export const OLD_ARCHETYPE_DESCRIPTION =
   "The Performance Optimiser: late 20s to late 30s, earning around £80k, London-based. Wears a Whoop, Oura or Apple Watch and reads the data. Run club midweek, reformer Pilates and sauna/cold plunge at weekends. Low alcohol, matcha over wine. Already pays for a gym, ClassPass and supplements. Not 'crazy affluent': £24.92 a month is less than a late-night Uber. Trusts doctors, coaches and the creators she cooks and trains with.";
 
-const ARCHETYPE_TRAITS = {
+export const ARCHETYPE_DESCRIPTION =
+  "The Performance Optimiser (men and women): late 20s to late 30s, earning around £80k, London-based. They wear a Whoop, Oura or Garmin and read the data. Run club or Hyrox midweek; reformer Pilates or a heavy strength block at the weekend, then sauna and cold plunge. Low alcohol: matcha or a protein shake over a second pint or glass of wine. Already pay for a gym, ClassPass and supplements. Not 'crazy affluent': £24.92 a month is less than a late-night Uber. They trust doctors, coaches and the creators they cook and train with.";
+
+export const ARCHETYPE_TRAITS = {
   ageRange: ["28–38"],
+  gender: ["Men and women"],
   income: ["~£80k"],
   location: ["London"],
-  habits: ["Run club midweek", "Reformer Pilates", "Sauna & cold plunge", "Low alcohol", "Matcha over wine"],
-  venues: ["Boutique gyms", "Pilates studios", "Run clubs", "Wellness clubs", "Healthy fast-casual"],
+  habits: ["Run club or Hyrox midweek", "Reformer Pilates or heavy strength at the weekend", "Sauna & cold plunge", "Low alcohol", "Matcha or a protein shake over a second drink"],
+  venues: ["Boutique gyms", "Pilates studios", "Strength gyms", "Run clubs", "Hyrox events", "Wellness clubs", "Healthy fast-casual"],
   values: ["Data-driven", "Prevention", "Trusts doctors & coaches", "Value for money"],
-  wearables: ["Whoop", "Oura", "Apple Watch"],
-  media: ["Fitness & food creators", "Health podcasts", "Instagram", "Strava"],
+  wearables: ["Whoop", "Oura", "Garmin"],
+  media: ["Fitness & food creators they cook and train with", "Health podcasts", "Instagram", "Strava"],
   alreadyPaysFor: ["Gym membership", "ClassPass", "Supplements"],
 };
 
@@ -345,6 +351,34 @@ export async function seedDatabase(prisma: PrismaClient) {
     contacts: [{ suggestedRole: "Founder / Marketing Lead", isPrimary: true }],
   });
 
+  // ---------- Food & drink: suggested models as real, scorable models ----------
+  const FOOD_MODELS: [CommercialModelType, string, object][] = [
+    ["CO_MARKETING", "Co-branded product or menu item", { price: 299, discountPct: 10, length: "6 months" }],
+    ["MEMBER_DISCOUNT", "In-store QR codes & member offer", { price: 299, discountPct: 15, length: "6 months" }],
+    ["CO_MARKETING", "Arc nutritionist content", { price: 299, discountPct: 10, length: "3 months" }],
+    ["EVENT_SPONSORSHIP", "Sampling at gym testing days", { price: 299, discountPct: 10, length: "Per event" }],
+  ];
+  for (const name of ["The Salad Project", "Elevate smoothies", "Pre:nourish"]) {
+    const fp = await prisma.partner.findFirstOrThrow({ where: { name } });
+    for (const [type, label, parameters] of FOOD_MODELS) {
+      await prisma.commercialModel.create({ data: { partnerId: fp.id, type, label, parameters } });
+    }
+    await prisma.brief.create({
+      data: {
+        partnerId: fp.id,
+        introBlurb: "",
+        brandPillars: [],
+        mutualBenefits: {
+          arc: "Reach health-conscious customers at the moment they choose what to eat.",
+          partner: "Credibility from Arc's doctors and nutritionist, plus content and sampling opportunities.",
+          members: "An exclusive Arc offer and nutrition guidance grounded in their own markers.",
+        },
+        suggestedCommercialModels: ["CO_MARKETING", "MEMBER_DISCOUNT", "EVENT_SPONSORSHIP"],
+        risks: ["Health claims on co-branded products must be approved by Arc's clinical team"],
+      },
+    });
+  }
+
   // ---------- Briefs ----------
   await prisma.brief.create({
     data: {
@@ -443,9 +477,9 @@ export async function seedDatabase(prisma: PrismaClient) {
   // Commercial models for Third Space (used by Negotiation in Phase 2)
   const tsModels: [CommercialModelType, string, object][] = [
     ["PILOT", "1-club 90-day pilot", { length: "90 days", price: 249, minimumVolume: 25 }],
-    ["MEMBER_DISCOUNT", "Members-only rate", { price: 249, discountPct: 17 }],
-    ["REVENUE_SHARE", "Revenue share", { price: 299, revSharePct: 15 }],
-    ["EVENT_SPONSORSHIP", "Dr Misa Fini talk", { feePerMember: 0, length: "1 evening" }],
+    ["MEMBER_DISCOUNT", "Members-only rate", { price: 299, discountPct: 17, length: "12 months" }],
+    ["REVENUE_SHARE", "Revenue share", { price: 299, revSharePct: 15, length: "12 months" }],
+    ["EVENT_SPONSORSHIP", "Dr Misa Fini talk", { price: 299, discountPct: 10, length: "1 evening" }],
   ];
   for (const [type, label, parameters] of tsModels) {
     await prisma.commercialModel.create({ data: { partnerId: thirdSpace.id, type, label, parameters } });
@@ -711,4 +745,18 @@ export async function seedDatabase(prisma: PrismaClient) {
     ["Creator cook-along with Arc nutritionist", "Live cook-along using marker-driven recipes.", "MARKETING"],
   ];
   for (const [title, body, kind] of ideas) await prisma.idea.create({ data: { title, body, kind } });
+
+  // Score and rank every commercial model so Negotiation shows numbers straight away.
+  const withModels = await prisma.partner.findMany({ include: { commercialModels: true } });
+  for (const p of withModels) {
+    const scored = p.commercialModels
+      .map((m) => ({ m, s: scoreModel(m.type, (m.parameters ?? {}) as ModelParams, p.category) }))
+      .sort((a, b) => b.s.overall - a.s.overall);
+    for (const [i, { m, s }] of scored.entries()) {
+      await prisma.commercialModel.update({
+        where: { id: m.id },
+        data: { scores: s, rank: i + 1, partnerFacingSummary: m.partnerFacingSummary ?? partnerFacingSummary(m.type, (m.parameters ?? {}) as ModelParams) },
+      });
+    }
+  }
 }

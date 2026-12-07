@@ -63,7 +63,10 @@ export default async function PartnerPage({ params }: { params: Promise<{ id: st
             <span className="text-muted">Pitch as a package with:</span>
             {linked.map((l) => (
               <Link key={l.id} href={`/sourcing/${l.id}`} className="chip hover:bg-[#DCD6C9]">
-                <span style={{ color: CATEGORIES[l.category].color }}>●</span> {l.name}
+                {l.name}
+                <span className="text-[11px]" style={{ color: CATEGORIES[l.category].color }}>
+                  ● {CATEGORIES[l.category].label}
+                </span>
               </Link>
             ))}
           </div>
