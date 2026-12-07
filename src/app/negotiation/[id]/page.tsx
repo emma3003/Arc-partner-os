@@ -162,12 +162,16 @@ export default async function NegotiationPage({ params }: { params: Promise<{ id
           <h2 className="text-lg">Deal concluded</h2>
           <p className="mt-1 text-sm">
             Started {fmtDate(p.deals[0].startDate)}
-            {p.deals[0].renewalDate && <> · renewal {fmtDate(p.deals[0].renewalDate)}</>}. Track it on the{" "}
-            <Link href="/tracking" className="text-accent underline">
-              Tracking
-            </Link>{" "}
-            screen (Phase 3).
+            {p.deals[0].renewalDate && <> · renewal {fmtDate(p.deals[0].renewalDate)}</>}.
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href={`/tracking/${p.deals[0].id}`} className="btn-secondary">
+              Track this deal
+            </Link>
+            <Link href={`/launch-kit?deal=${p.deals[0].id}`} className="btn-primary">
+              Create launch kit
+            </Link>
+          </div>
         </div>
       ) : (
         p.stage !== "LOST" && (
