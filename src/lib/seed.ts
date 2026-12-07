@@ -25,18 +25,23 @@ function history(stages: [Stage, number][]) {
   return stages.map(([stage, ago]) => ({ stage, at: daysAgo(ago).toISOString() }));
 }
 
-const ARCHETYPE_DESCRIPTION =
+/** Previous seeded text, used to upgrade databases that still have it unedited. */
+export const OLD_ARCHETYPE_DESCRIPTION =
   "The Performance Optimiser: late 20s to late 30s, earning around £80k, London-based. Wears a Whoop, Oura or Apple Watch and reads the data. Run club midweek, reformer Pilates and sauna/cold plunge at weekends. Low alcohol, matcha over wine. Already pays for a gym, ClassPass and supplements. Not 'crazy affluent': £24.92 a month is less than a late-night Uber. Trusts doctors, coaches and the creators she cooks and trains with.";
 
-const ARCHETYPE_TRAITS = {
+export const ARCHETYPE_DESCRIPTION =
+  "The Performance Optimiser (men and women): late 20s to late 30s, earning around £80k, London-based. They wear a Whoop, Oura or Garmin and read the data. Run club or Hyrox midweek; reformer Pilates or a heavy strength block at the weekend, then sauna and cold plunge. Low alcohol: matcha or a protein shake over a second pint or glass of wine. Already pay for a gym, ClassPass and supplements. Not 'crazy affluent': £24.92 a month is less than a late-night Uber. They trust doctors, coaches and the creators they cook and train with.";
+
+export const ARCHETYPE_TRAITS = {
   ageRange: ["28–38"],
+  gender: ["Men and women"],
   income: ["~£80k"],
   location: ["London"],
-  habits: ["Run club midweek", "Reformer Pilates", "Sauna & cold plunge", "Low alcohol", "Matcha over wine"],
-  venues: ["Boutique gyms", "Pilates studios", "Run clubs", "Wellness clubs", "Healthy fast-casual"],
+  habits: ["Run club or Hyrox midweek", "Reformer Pilates or heavy strength at the weekend", "Sauna & cold plunge", "Low alcohol", "Matcha or a protein shake over a second drink"],
+  venues: ["Boutique gyms", "Pilates studios", "Strength gyms", "Run clubs", "Hyrox events", "Wellness clubs", "Healthy fast-casual"],
   values: ["Data-driven", "Prevention", "Trusts doctors & coaches", "Value for money"],
-  wearables: ["Whoop", "Oura", "Apple Watch"],
-  media: ["Fitness & food creators", "Health podcasts", "Instagram", "Strava"],
+  wearables: ["Whoop", "Oura", "Garmin"],
+  media: ["Fitness & food creators they cook and train with", "Health podcasts", "Instagram", "Strava"],
   alreadyPaysFor: ["Gym membership", "ClassPass", "Supplements"],
 };
 
@@ -345,6 +350,34 @@ export async function seedDatabase(prisma: PrismaClient) {
       "Suggested models: co-branded product or menu item, in-store QR codes and member offers, Arc nutritionist content, sampling at gym testing days.",
     contacts: [{ suggestedRole: "Founder / Marketing Lead", isPrimary: true }],
   });
+
+  // ---------- Food & drink: suggested models as real, scorable models ----------
+  const FOOD_MODELS: [CommercialModelType, string, object][] = [
+    ["CO_MARKETING", "Co-branded product or menu item", { price: 299, discountPct: 10, length: "6 months" }],
+    ["MEMBER_DISCOUNT", "In-store QR codes & member offer", { price: 299, discountPct: 15, length: "6 months" }],
+    ["CO_MARKETING", "Arc nutritionist content", { price: 299, discountPct: 10, length: "3 months" }],
+    ["EVENT_SPONSORSHIP", "Sampling at gym testing days", { price: 299, discountPct: 10, length: "Per event" }],
+  ];
+  for (const name of ["The Salad Project", "Elevate smoothies", "Pre:nourish"]) {
+    const fp = await prisma.partner.findFirstOrThrow({ where: { name } });
+    for (const [type, label, parameters] of FOOD_MODELS) {
+      await prisma.commercialModel.create({ data: { partnerId: fp.id, type, label, parameters } });
+    }
+    await prisma.brief.create({
+      data: {
+        partnerId: fp.id,
+        introBlurb: "",
+        brandPillars: [],
+        mutualBenefits: {
+          arc: "Reach health-conscious customers at the moment they choose what to eat.",
+          partner: "Credibility from Arc's doctors and nutritionist, plus content and sampling opportunities.",
+          members: "An exclusive Arc offer and nutrition guidance grounded in their own markers.",
+        },
+        suggestedCommercialModels: ["CO_MARKETING", "MEMBER_DISCOUNT", "EVENT_SPONSORSHIP"],
+        risks: ["Health claims on co-branded products must be approved by Arc's clinical team"],
+      },
+    });
+  }
 
   // ---------- Briefs ----------
   await prisma.brief.create({

@@ -17,6 +17,7 @@ import { fmtDate } from "@/lib/format";
 
 const TRAIT_LABELS: Record<string, string> = {
   ageRange: "Age range",
+  gender: "Gender",
   income: "Income",
   location: "Location",
   habits: "Habits",
