@@ -16,6 +16,9 @@ export default async function TrackingPage() {
     <div className="space-y-6">
       <PageHeader title="Tracking" subtitle="Live partners: agreed terms, success metrics against target, renewal timeline and check-ins.">
         <SnapshotCsvImport />
+        <a href="/api/export/snapshots" className="btn-ghost">
+          Export snapshots
+        </a>
       </PageHeader>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Live partners" value={rows.length} />

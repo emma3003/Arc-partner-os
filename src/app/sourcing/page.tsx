@@ -35,6 +35,12 @@ export default async function SourcingPage() {
     <div>
       <PageHeader title="Sourcing" subtitle="Every partner in one place. Filter, sort, and open a partner to manage contacts and outreach.">
         <CsvImport />
+        <a href="/api/export/partners" className="btn-ghost">
+          Export partners
+        </a>
+        <a href="/api/export/contacts" className="btn-ghost">
+          Export contacts
+        </a>
         <Link href="/sourcing/new" className="btn-primary">
           Add partner
         </Link>

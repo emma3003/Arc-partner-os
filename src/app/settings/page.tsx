@@ -2,10 +2,12 @@ import { prisma } from "@/lib/db";
 import { aiEnabled, AI_MODEL } from "@/lib/ai";
 import { PageHeader } from "@/components/ui";
 import { ResetData } from "./ResetData";
+import { DemoLabels } from "./DemoLabels";
+import { demoLabelsOn } from "@/lib/demo";
 import { signOut } from "@/app/actions/settings";
 
 export default async function SettingsPage() {
-  const [partners, contacts, outreach] = await Promise.all([prisma.partner.count(), prisma.contact.count(), prisma.outreach.count()]);
+  const [partners, contacts, outreach, labels] = await Promise.all([prisma.partner.count(), prisma.contact.count(), prisma.outreach.count(), demoLabelsOn()]);
   const authOn = Boolean(process.env.APP_PASSWORD);
   const Row = ({ label, ok, detail }: { label: string; ok: boolean; detail: string }) => (
     <div className="flex items-start justify-between gap-4 border-b border-line/60 py-3 last:border-0">
@@ -36,12 +38,36 @@ export default async function SettingsPage() {
         </form>
       )}
       <div className="card space-y-3">
-        <h2 className="text-lg">Sample data</h2>
+        <h2 className="text-lg">Export</h2>
+        <p className="text-sm">Download your data as CSV (opens in Excel, Numbers or Google Sheets). Internal economics are left out.</p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            ["partners", "Partners"],
+            ["contacts", "Contacts"],
+            ["outreach", "Outreach"],
+            ["snapshots", "Performance snapshots"],
+          ].map(([k, l]) => (
+            <a key={k} href={`/api/export/${k}`} className="btn-secondary">
+              {l}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div className="card space-y-3">
+        <h2 className="text-lg">Demo data</h2>
         <p className="text-sm">
-          Wipes everything and reloads the sample partners, briefs, outreach, deals, events and news. Partners marked “(sample)” are fictional history so the
-          tracking and analytics screens have something to show.
+          Wipes everything and reloads the demo partners, briefs, outreach, deals, events and news. The brands are real; all deal history, results,
+          conversations and lost reasons are illustrative so the tracking and analytics screens have something to show.
         </p>
         <ResetData />
+        <div className="border-t border-line pt-3">
+          <div className="label">Prototype labels</div>
+          <p className="mb-2 text-sm">
+            While demo data is loaded, a banner on every page and a footer on partner update files say the figures are illustrative. Turn them off once
+            you&apos;ve replaced the demo data with real partners. Loading demo data turns them back on.
+          </p>
+          <DemoLabels on={labels} />
+        </div>
       </div>
       <div className="card text-sm">
         <h2 className="mb-2 text-lg">Data rules</h2>

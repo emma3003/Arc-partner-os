@@ -16,3 +16,8 @@ export async function signOut() {
   (await cookies()).delete(AUTH_COOKIE);
   redirect("/login");
 }
+
+export async function setDemoLabels(on: boolean) {
+  await prisma.setting.upsert({ where: { key: "demoLabels" }, create: { key: "demoLabels", value: on ? "1" : "0" }, update: { value: on ? "1" : "0" } });
+  revalidatePath("/", "layout");
+}

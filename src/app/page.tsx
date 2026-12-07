@@ -5,6 +5,7 @@ import { fmtGBP } from "@/lib/format";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { Timeline } from "@/components/Timeline";
 import { Stat } from "@/components/ui";
+import { StartHere } from "@/components/StartHere";
 
 export default async function Dashboard() {
   const partners = await prisma.partner.findMany({ orderBy: [{ priorityRank: { sort: "asc", nulls: "last" } }, { fitScore: "desc" }] });
@@ -18,6 +19,8 @@ export default async function Dashboard() {
   const membersThisMonth = (attributed._sum.signups ?? 0) || (snapshots._sum.membersAcquired ?? 0);
 
   const avgs = closeAverages(partners);
+  const showcase = partners.find((p) => p.name === "Third Space") ?? partners.find((p) => p.stage === "NEGOTIATING" || p.stage === "BRIEFING");
+  const tour = { negotiation: showcase ? `/negotiation/${showcase.id}` : "/negotiation" };
   const open = partners.filter((p) => OPEN_STAGES.includes(p.stage));
   const live = partners.filter((p) => LIVE_STAGES.includes(p.stage));
   const rows = open
@@ -46,6 +49,16 @@ export default async function Dashboard() {
         </h1>
         <p className="mt-4 max-w-lg text-[15px] text-[#3D4724]">Drag cards between columns to move a partner&apos;s stage. Everything else lives in the tabs above.</p>
       </section>
+
+      <StartHere
+        steps={[
+          { title: "The pipeline", body: "Every target from sourcing to renewal. Drag a card on the board below to move its stage." },
+          { title: "Negotiate a deal", body: "Deal models scored for Arc and the partner, a hero option plus alternatives, and a branded proposal download.", href: tour.negotiation, cta: "Third Space" },
+          { title: "Keep partners strong", body: "Download a partner update (no internal numbers), and see a weak partnership flagged with its improvement history.", href: "/maintaining", cta: "Maintaining" },
+          { title: "Learn what works", body: "Response and win rates by type, time to close, when to reach out, and sign-ups against partner launches.", href: "/analytics", cta: "Analytics" },
+          { title: "Launch it", body: "A LinkedIn post, key messages and promo ideas in Arc's voice for a live deal, editable and marked unverified until checked.", href: "/launch-kit", cta: "Launch kit" },
+        ]}
+      />
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Open pipeline" value={open.length} hint={`${partners.length} partners in total`} />

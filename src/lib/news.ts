@@ -36,7 +36,8 @@ export function scoreNews(item: NewsItem, ctx: NewsContext, now = new Date()): S
     score += kw.length * 2;
     reasons.push(`keywords: ${kw.join(", ")}`);
   }
-  const partners = ctx.partnerNames.filter((n) => n.length > 3 && text.includes(n.toLowerCase().replace(/\s*\(sample\)$/, "")));
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const partners = ctx.partnerNames.filter((n) => n.length > 3 && new RegExp(`\\b${esc(n.toLowerCase())}\\b`).test(text));
   if (partners.length) {
     score += partners.length * 4;
     reasons.push(`mentions ${partners.join(", ")}`);

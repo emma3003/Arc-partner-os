@@ -26,6 +26,8 @@ export type UpdateContent = {
   monthly: { month: string; members: number }[];
   nextSteps: string[];
   renewal: string | null;
+  /** Prototype label while demo data is in use. */
+  illustrative?: boolean;
 };
 
 export function buildUpdateContent(d: Deal & { partner: Partner; snapshots: PerformanceSnapshot[] }): UpdateContent {
@@ -168,6 +170,12 @@ export async function buildUpdatePdf(c: UpdateContent): Promise<Buffer> {
   c.nextSteps.forEach((s) => text(`•  ${s}`, { gap: 3 }));
   y -= 16;
   text(`Prepared by Arc on ${c.date}. Thank you for being a founding partner.`, { size: 9, color: muted });
+  if (c.illustrative) {
+    for (const pg of pdf.getPages()) {
+      pg.drawRectangle({ x: 0, y: 0, width: PW, height: 22, color: ink });
+      pg.drawText("PROTOTYPE - illustrative figures only. No real partnership results are shown.", { x: M, y: 8, size: 8, font: bold, color: bg });
+    }
+  }
   return Buffer.from(await pdf.save());
 }
 
@@ -179,8 +187,14 @@ export async function buildUpdatePptx(c: UpdateContent): Promise<Buffer> {
   p.layout = "LAYOUT_WIDE";
   p.author = "Arc";
   p.title = `Arc × ${c.partnerName} — partnership update`;
+  const slides: PptxGenJS.Slide[] = [];
+  const add = () => {
+    const sl = p.addSlide();
+    slides.push(sl);
+    return sl;
+  };
   const frame = (title: string, kicker: string) => {
-    const s = p.addSlide();
+    const s = add();
     s.background = { color: C.bg };
     pptxWordmark(s, 0.6, 0.38, { size: 14 });
     s.addText(`Arc × ${c.partnerName}`, { x: 7.7, y: 0.35, w: 5, h: 0.4, fontFace: F, fontSize: 10, color: C.muted, align: "right" });
@@ -193,7 +207,7 @@ export async function buildUpdatePptx(c: UpdateContent): Promise<Buffer> {
   const bullets = (items: string[]) => items.map((t) => ({ text: t, options: { bullet: { indent: 18 }, breakLine: true, paraSpaceAfter: 10 } })) as PptxGenJS.TextProps[];
 
   {
-    const s = p.addSlide();
+    const s = add();
     s.background = { data: pptxData("olive.jpg") };
     pptxWordmark(s, 0.6, 0.55, { size: 20 });
     s.addText(`Arc × ${c.partnerName}`, { x: 0.6, y: 2.3, w: 12, h: 1.2, fontFace: F, fontSize: 52, color: C.ink, charSpacing: -1 });
@@ -235,6 +249,11 @@ export async function buildUpdatePptx(c: UpdateContent): Promise<Buffer> {
     s.addText(bullets(c.wins.length ? c.wins : ["A strong start together"]), { x: 0.9, y: 3.0, w: 5.4, h: 3.7, fontFace: F, fontSize: 14, color: C.body, valign: "top" });
     s.addText("What's next", { x: 7.15, y: 2.5, w: 5, h: 0.4, fontFace: F, fontSize: 18, bold: true, color: C.ink });
     s.addText(bullets(c.nextSteps), { x: 7.15, y: 3.0, w: 5.4, h: 3.7, fontFace: F, fontSize: 14, color: C.body, valign: "top" });
+  }
+  if (c.illustrative) {
+    for (const sl of slides) {
+      sl.addText("PROTOTYPE · illustrative figures only. No real partnership results are shown.", { x: 0, y: 7.12, w: 13.333, h: 0.38, fontFace: "DM Mono", fontSize: 9, color: "F2F0EC", fill: { color: "1B1A17" }, align: "center", margin: 0 });
+    }
   }
   return (await p.write({ outputType: "nodebuffer" })) as Buffer;
 }

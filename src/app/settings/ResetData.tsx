@@ -20,7 +20,7 @@ export function ResetData() {
           })
         }
       >
-        {pending ? "Resetting…" : "Reset & load sample data"}
+        {pending ? "Resetting…" : "Reset & load demo data"}
       </button>
       {done && <span className="text-sm text-ok">Done.</span>}
     </div>

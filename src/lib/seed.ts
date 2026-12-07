@@ -2,9 +2,9 @@ import { scoreModel, partnerFacingSummary, type ModelParams } from "./models";
 import type { PrismaClient, PartnerCategory, Stage, CommercialModelType, OutreachChannel, OutreachOutcome, Relationship } from "@prisma/client";
 
 /**
- * Sample data. Real organisations are pipeline targets only (no deal implied).
- * Every partner whose name ends in "(sample)" is fictional and exists so the
- * tracking and analytics screens have history to show. Contact names are marked
+ * Demo data. Every organisation is a real brand, but all history is illustrative:
+ * no deal, result, outreach, conversation or lost reason shown has happened.
+ * The app shows a banner saying so on every page. Contact names are marked
  * "to verify" and every email is a placeholder at example.com.
  */
 
@@ -500,22 +500,22 @@ export async function seedDatabase(prisma: PrismaClient) {
     dropStage?: Stage;
   };
   const hist: Hist[] = [
-    { name: "Northside Strength (sample)", category: "GYM_HEALTH_CLUB", stage: "ENDED", firstContactAgo: 340, closeAfterDays: 38, replies: ["REPLIED", "MEETING"], conversations: 3, hero: "PILOT", accepted: "PILOT" },
-    { name: "Ironworks Club (sample)", category: "GYM_HEALTH_CLUB", stage: "MAINTAINING", firstContactAgo: 330, closeAfterDays: 45, replies: ["NO_REPLY", "REPLIED", "MEETING"], conversations: 4, hero: "REVENUE_SHARE", accepted: "REVENUE_SHARE" },
-    { name: "Studio Nine (sample)", category: "GYM_HEALTH_CLUB", stage: "LOST", firstContactAgo: 300, replies: ["NO_REPLY", "NO_REPLY"], conversations: 0, lostReason: "No response after 3 touches", dropStage: "OUTREACH" },
-    { name: "Peak Reformer (sample)", category: "GYM_HEALTH_CLUB", stage: "LOST", firstContactAgo: 250, replies: ["REPLIED", "MEETING"], conversations: 2, hero: "REVENUE_SHARE", lostReason: "Wanted exclusivity in postcode", dropStage: "NEGOTIATING" },
-    { name: "Kin Reformer Studio (sample)", category: "GYM_HEALTH_CLUB", stage: "TRACKING", firstContactAgo: 130, closeAfterDays: 42, replies: ["REPLIED", "MEETING"], conversations: 3, hero: "PILOT", accepted: "PILOT" },
-    { name: "Brightwell Benefits (sample)", category: "BENEFITS_PLATFORM", stage: "MAINTAINING", firstContactAgo: 320, closeAfterDays: 60, replies: ["REPLIED", "MEETING"], conversations: 4, hero: "AFFILIATE_FEE", accepted: "MEMBER_DISCOUNT" },
-    { name: "Lumen Perks (sample)", category: "LIFESTYLE_PERKS", stage: "ENDED", firstContactAgo: 360, closeAfterDays: 120, replies: ["NO_REPLY", "REPLIED", "MEETING"], conversations: 5, hero: "REVENUE_SHARE", accepted: "MEMBER_DISCOUNT" },
-    { name: "Gilded Card Club (sample)", category: "LIFESTYLE_PERKS", stage: "LOST", firstContactAgo: 280, replies: ["REPLIED", "MEETING"], conversations: 3, hero: "BUNDLE", lostReason: "Chose a cheaper testing partner", dropStage: "NEGOTIATING" },
-    { name: "Fern & Co (sample)", category: "EMPLOYER", stage: "LOST", firstContactAgo: 270, replies: ["REPLIED", "MEETING"], conversations: 2, hero: "BULK_SEATS", lostReason: "Budget frozen until next FY", dropStage: "NEGOTIATING" },
-    { name: "Atlas Studio Group (sample)", category: "EMPLOYER", stage: "ENDED", firstContactAgo: 350, closeAfterDays: 95, replies: ["NO_REPLY", "REPLIED", "MEETING"], conversations: 5, hero: "BULK_SEATS", accepted: "BULK_SEATS" },
-    { name: "Ridgeway Health (sample)", category: "INSURER", stage: "LOST", firstContactAgo: 310, replies: ["REPLIED", "MEETING", "MEETING"], conversations: 2, hero: "MEMBER_DISCOUNT", lostReason: "Wanted individual member data; declined", dropStage: "NEGOTIATING" },
-    { name: "Meridian Cash Plan (sample)", category: "INSURER", stage: "LOST", firstContactAgo: 230, replies: ["REPLIED", "MEETING", "MEETING"], conversations: 2, hero: "BULK_SEATS", lostReason: "Stalled after second meeting", dropStage: "NEGOTIATING" },
-    { name: "Oat & Ember (sample)", category: "FOOD_DRINK_BRAND", stage: "MAINTAINING", firstContactAgo: 200, closeAfterDays: 30, replies: ["REPLIED", "MEETING"], conversations: 2, hero: "CO_MARKETING", accepted: "CO_MARKETING" },
-    { name: "Green Bowl Kitchen (sample)", category: "FOOD_DRINK_BRAND", stage: "LOST", firstContactAgo: 190, replies: ["NO_REPLY", "NO_REPLY"], conversations: 0, lostReason: "No response", dropStage: "OUTREACH" },
-    { name: "Coach Hannah (sample)", category: "DIGITAL_CREATOR", stage: "ENDED", firstContactAgo: 260, closeAfterDays: 21, replies: ["REPLIED"], conversations: 1, hero: "AFFILIATE_FEE", accepted: "AFFILIATE_FEE" },
-    { name: "Run Social (sample)", category: "DIGITAL_CREATOR", stage: "LOST", firstContactAgo: 160, replies: ["NO_REPLY"], conversations: 0, lostReason: "Not a fit (alcohol sponsor)", dropStage: "OUTREACH" },
+    { name: "Gymbox", category: "GYM_HEALTH_CLUB", stage: "ENDED", firstContactAgo: 340, closeAfterDays: 38, replies: ["REPLIED", "MEETING"], conversations: 3, hero: "PILOT", accepted: "PILOT" },
+    { name: "1Rebel", category: "GYM_HEALTH_CLUB", stage: "MAINTAINING", firstContactAgo: 330, closeAfterDays: 45, replies: ["NO_REPLY", "REPLIED", "MEETING"], conversations: 4, hero: "REVENUE_SHARE", accepted: "REVENUE_SHARE" },
+    { name: "Virgin Active", category: "GYM_HEALTH_CLUB", stage: "LOST", firstContactAgo: 300, replies: ["NO_REPLY", "NO_REPLY"], conversations: 0, lostReason: "Illustrative: no reply after 3 touches", dropStage: "OUTREACH" },
+    { name: "Barry's UK", category: "GYM_HEALTH_CLUB", stage: "LOST", firstContactAgo: 250, replies: ["REPLIED", "MEETING"], conversations: 2, hero: "REVENUE_SHARE", lostReason: "Illustrative: commercial terms not agreed", dropStage: "NEGOTIATING" },
+    { name: "Frame", category: "GYM_HEALTH_CLUB", stage: "TRACKING", firstContactAgo: 130, closeAfterDays: 42, replies: ["REPLIED", "MEETING"], conversations: 3, hero: "PILOT", accepted: "PILOT" },
+    { name: "Perkbox", category: "BENEFITS_PLATFORM", stage: "MAINTAINING", firstContactAgo: 320, closeAfterDays: 60, replies: ["REPLIED", "MEETING"], conversations: 4, hero: "AFFILIATE_FEE", accepted: "MEMBER_DISCOUNT" },
+    { name: "ClassPass", category: "LIFESTYLE_PERKS", stage: "ENDED", firstContactAgo: 360, closeAfterDays: 120, replies: ["NO_REPLY", "REPLIED", "MEETING"], conversations: 5, hero: "REVENUE_SHARE", accepted: "MEMBER_DISCOUNT" },
+    { name: "Monzo", category: "LIFESTYLE_PERKS", stage: "LOST", firstContactAgo: 280, replies: ["REPLIED", "MEETING"], conversations: 3, hero: "BUNDLE", lostReason: "Illustrative: timing, revisit next quarter", dropStage: "NEGOTIATING" },
+    { name: "Octopus Energy", category: "EMPLOYER", stage: "LOST", firstContactAgo: 270, replies: ["REPLIED", "MEETING"], conversations: 2, hero: "BULK_SEATS", lostReason: "Illustrative: revisit at next benefits review", dropStage: "NEGOTIATING" },
+    { name: "Wise", category: "EMPLOYER", stage: "ENDED", firstContactAgo: 350, closeAfterDays: 95, replies: ["NO_REPLY", "REPLIED", "MEETING"], conversations: 5, hero: "BULK_SEATS", accepted: "BULK_SEATS" },
+    { name: "Bupa", category: "INSURER", stage: "LOST", firstContactAgo: 310, replies: ["REPLIED", "MEETING", "MEETING"], conversations: 2, hero: "MEMBER_DISCOUNT", lostReason: "Illustrative: data-sharing terms not agreed", dropStage: "NEGOTIATING" },
+    { name: "Simplyhealth", category: "INSURER", stage: "LOST", firstContactAgo: 230, replies: ["REPLIED", "MEETING", "MEETING"], conversations: 2, hero: "BULK_SEATS", lostReason: "Illustrative: stalled after second meeting", dropStage: "NEGOTIATING" },
+    { name: "Leon", category: "FOOD_DRINK_BRAND", stage: "MAINTAINING", firstContactAgo: 200, closeAfterDays: 30, replies: ["REPLIED", "MEETING"], conversations: 2, hero: "CO_MARKETING", accepted: "CO_MARKETING" },
+    { name: "itsu", category: "FOOD_DRINK_BRAND", stage: "LOST", firstContactAgo: 190, replies: ["NO_REPLY", "NO_REPLY"], conversations: 0, lostReason: "Illustrative: no reply", dropStage: "OUTREACH" },
+    { name: "Runna", category: "DIGITAL_CREATOR", stage: "ENDED", firstContactAgo: 260, closeAfterDays: 21, replies: ["REPLIED"], conversations: 1, hero: "AFFILIATE_FEE", accepted: "AFFILIATE_FEE" },
+    { name: "Strava", category: "DIGITAL_CREATOR", stage: "LOST", firstContactAgo: 160, replies: ["NO_REPLY"], conversations: 0, lostReason: "Illustrative: not the right fit right now", dropStage: "OUTREACH" },
   ];
 
   const roles: Record<PartnerCategory, string> = {
@@ -557,11 +557,11 @@ export async function seedDatabase(prisma: PrismaClient) {
     });
     let d = first;
     for (const r of h.replies) {
-      await prisma.outreach.create({ data: { partnerId: p.id, channel: pick(["EMAIL", "LINKEDIN", "INTRO"] as OutreachChannel[]), date: daysAgo(d), outcome: r, messageText: "Sample outreach" } });
+      await prisma.outreach.create({ data: { partnerId: p.id, channel: pick(["EMAIL", "LINKEDIN", "INTRO"] as OutreachChannel[]), date: daysAgo(d), outcome: r, messageText: "Illustrative outreach (not a real message)" } });
       d -= 7;
     }
     for (let i = 0; i < h.conversations; i++) {
-      await prisma.conversation.create({ data: { partnerId: p.id, date: daysAgo(first - 10 - i * 9), type: i === 0 ? "Intro call" : "Meeting", summary: "Sample conversation." } });
+      await prisma.conversation.create({ data: { partnerId: p.id, date: daysAgo(first - 10 - i * 9), type: i === 0 ? "Intro call" : "Meeting", summary: "Illustrative conversation (did not happen)." } });
     }
     if (h.hero) {
       const hero = await prisma.commercialModel.create({ data: { partnerId: p.id, type: h.hero, isHero: true, rank: 1, parameters: {} } });
@@ -581,7 +581,7 @@ export async function seedDatabase(prisma: PrismaClient) {
           startDate: start,
           endDate: h.stage === "ENDED" ? daysAgo(Math.max(first - h.closeAfterDays - 150, 10)) : null,
           renewalDate: new Date(start.getTime() + 365 * DAY),
-          finalTerms: { summary: "Sample terms" },
+          finalTerms: { summary: "Illustrative terms" },
           successMetrics: [],
           checkInSchedule: { cadence: "monthly" },
           internalEconomics: { arcRevenuePerMember: 260, costPerMember: 120, walkAwayPoint: "Below £200 net per member" },
@@ -591,8 +591,8 @@ export async function seedDatabase(prisma: PrismaClient) {
     }
   }
 
-  // Live deal: Kin Reformer Studio (fictional)
-  const kinId = deals["Kin Reformer Studio (sample)"];
+  // Live deal: Frame (illustrative)
+  const kinId = deals["Frame"];
   await prisma.deal.update({
     where: { id: kinId },
     data: {
@@ -620,7 +620,7 @@ export async function seedDatabase(prisma: PrismaClient) {
     });
   }
   // Strong maintaining deal
-  const bw = deals["Brightwell Benefits (sample)"];
+  const bw = deals["Perkbox"];
   await prisma.deal.update({
     where: { id: bw },
     data: {
@@ -630,14 +630,14 @@ export async function seedDatabase(prisma: PrismaClient) {
       ],
       renewalDate: daysAhead(40),
       checkInSchedule: { cadence: "quarterly", nextCheckIn: daysAhead(12).toISOString() },
-      highlights: ["Passed the 200-member target ahead of schedule", "Arc featured as an offer of the month in their January newsletter (sample)"],
+      highlights: ["Passed the 200-member target ahead of schedule (illustrative)", "Featured as an offer of the month in a member newsletter (illustrative)"],
     },
   });
   for (let m = 0; m < 6; m++) {
     await prisma.performanceSnapshot.create({ data: { dealId: bw, date: daysAgo(180 - m * 30), membersAcquired: 30 + m * 4, codeRedemptions: 80 + m * 10, revenue: (30 + m * 4) * 254, eventsHeld: 0 } });
   }
-  // Ironworks: solid
-  const iw = deals["Ironworks Club (sample)"];
+  // 1Rebel: solid
+  const iw = deals["1Rebel"];
   await prisma.deal.update({
     where: { id: iw },
     data: {
@@ -650,7 +650,7 @@ export async function seedDatabase(prisma: PrismaClient) {
     await prisma.performanceSnapshot.create({ data: { dealId: iw, date: daysAgo(180 - m * 30), membersAcquired: 10 + (m % 3), codeRedemptions: 25, revenue: (10 + (m % 3)) * 254, eventsHeld: m % 2 } });
   }
   // Weak maintaining deal with improvement history
-  const oe = deals["Oat & Ember (sample)"];
+  const oe = deals["Leon"];
   await prisma.deal.update({
     where: { id: oe },
     data: {
@@ -669,11 +669,11 @@ export async function seedDatabase(prisma: PrismaClient) {
 
   // ---------- Membership metrics (weekly, last 52 weeks) ----------
   const launches = [
-    { ago: 300, partner: "Northside Strength (sample)" },
-    { ago: 260, partner: "Brightwell Benefits (sample)" },
-    { ago: 240, partner: "Lumen Perks (sample)" },
-    { ago: 170, partner: "Oat & Ember (sample)" },
-    { ago: 88, partner: "Kin Reformer Studio (sample)" },
+    { ago: 300, partner: "Gymbox" },
+    { ago: 260, partner: "Perkbox" },
+    { ago: 240, partner: "ClassPass" },
+    { ago: 170, partner: "Leon" },
+    { ago: 88, partner: "Frame" },
   ];
   for (let w = 52; w >= 0; w--) {
     const ago = w * 7;
@@ -692,15 +692,15 @@ export async function seedDatabase(prisma: PrismaClient) {
 
   // ---------- Events ----------
   const events: { title: string; days: number; type: "RUN_CLUB" | "HYROX" | "TALK" | "CONFERENCE" | "NETWORKING" | "AWARDS" | "PARTNER_ACTIVATION"; location: string; partnerId?: string; notes?: string }[] = [
-    { title: "Midweek social run club (sample)", days: 2, type: "RUN_CLUB", location: "Regent's Park" },
+    { title: "Midweek social run club", days: 2, type: "RUN_CLUB", location: "Regent's Park" },
     { title: "Hyrox London (check dates)", days: 18, type: "HYROX", location: "ExCeL London", notes: "Check official dates; scout gym partners on the floor." },
-    { title: "Longevity & performance evening (sample)", days: 9, type: "TALK", location: "Shoreditch" },
-    { title: "Wellness business breakfast (sample)", days: 14, type: "NETWORKING", location: "Mayfair" },
-    { title: "Health & fitness industry conference (sample)", days: 45, type: "CONFERENCE", location: "London" },
-    { title: "Boutique fitness awards (sample)", days: 60, type: "AWARDS", location: "London" },
-    { title: "Kin Reformer x Arc testing morning (sample)", days: 6, type: "PARTNER_ACTIVATION", location: "Kin Reformer Studio" },
+    { title: "Longevity & performance evening", days: 9, type: "TALK", location: "Shoreditch" },
+    { title: "Wellness business breakfast", days: 14, type: "NETWORKING", location: "Mayfair" },
+    { title: "Health & fitness industry conference", days: 45, type: "CONFERENCE", location: "London" },
+    { title: "Boutique fitness awards", days: 60, type: "AWARDS", location: "London" },
+    { title: "Frame x Arc testing morning (illustrative)", days: 6, type: "PARTNER_ACTIVATION", location: "Frame, Shoreditch" },
     { title: "Dr Misa Fini talk at Third Space (proposed)", days: 40, type: "TALK", location: "Third Space Mayfair", partnerId: thirdSpace.id },
-    { title: "January reset run (sample)", days: 33, type: "RUN_CLUB", location: "Victoria Park" },
+    { title: "January reset run", days: 33, type: "RUN_CLUB", location: "Victoria Park" },
   ];
   for (const e of events) {
     await prisma.event.create({ data: { title: e.title, date: daysAhead(e.days), type: e.type, location: e.location, relatedPartnerId: e.partnerId, notes: e.notes } });
@@ -708,21 +708,21 @@ export async function seedDatabase(prisma: PrismaClient) {
 
   // ---------- News (sample feed) ----------
   const news: [string, string, string[], number, boolean?][] = [
-    ["Boutique gyms report record January sign-ups (sample)", "Fitness Business Weekly (sample)", ["gyms", "seasonality"], 2],
-    ["Members' clubs add longevity studios as wellness arms race heats up (sample)", "Hospitality Insider (sample)", ["longevity", "lifestyle"], 1],
-    ["UK employers expand preventative health benefits (sample)", "HR Benefits Today (sample)", ["employers", "benefits"], 3],
-    ["New study links VO2 max to all-cause mortality (sample)", "Health Science Digest (sample)", ["longevity", "research", "vo2"], 4],
-    ["Wearable adoption climbs among under-40s (sample)", "Tech & Health (sample)", ["wearables"], 5],
-    ["Hyrox announces new London season dates (sample)", "Hyrox News (sample)", ["hyrox", "events"], 1, true],
-    ["Health cash plans see rise in digital GP usage (sample)", "Insurance Times (sample)", ["insurers", "gp"], 6],
-    ["Fast-casual salad chains push functional menus (sample)", "Food Business (sample)", ["food", "nutrition"], 2],
-    ["Creator-led supplement brands face scrutiny over claims (sample)", "Marketing Week (sample)", ["creators", "supplements"], 7],
-    ["Run clubs become the new dating scene in London (sample)", "City Life (sample)", ["run clubs", "community"], 3],
-    ["Fintech perks: banks bundle health testing into paid plans (sample)", "Fintech Weekly (sample)", ["perks", "fintech"], 4],
-    ["Longevity summit coming to London in spring (sample)", "Events Desk (sample)", ["longevity", "events"], 2, true],
-    ["Celebrity diet trend goes viral (sample)", "Gossip Daily (sample)", ["celebrity"], 1],
-    ["Pilates studios outpace big-box gyms in growth (sample)", "Fitness Business Weekly (sample)", ["gyms", "pilates"], 5],
-    ["Sauna and cold plunge venues expand across London (sample)", "City Life (sample)", ["recovery", "venues"], 6],
+    ["Boutique gyms report record January sign-ups", "Fitness Business Weekly", ["gyms", "seasonality"], 2],
+    ["Members' clubs add longevity studios as wellness arms race heats up", "Hospitality Insider", ["longevity", "lifestyle"], 1],
+    ["UK employers expand preventative health benefits", "HR Benefits Today", ["employers", "benefits"], 3],
+    ["New study links VO2 max to all-cause mortality", "Health Science Digest", ["longevity", "research", "vo2"], 4],
+    ["Wearable adoption climbs among under-40s", "Tech & Health", ["wearables"], 5],
+    ["Hyrox announces new London season dates", "Events roundup", ["hyrox", "events"], 1, true],
+    ["Health cash plans see rise in digital GP usage", "Insurance Times", ["insurers", "gp"], 6],
+    ["Fast-casual salad chains push functional menus", "Food Business", ["food", "nutrition"], 2],
+    ["Creator-led supplement brands face scrutiny over claims", "Marketing Week", ["creators", "supplements"], 7],
+    ["Run clubs become the new dating scene in London", "City Life", ["run clubs", "community"], 3],
+    ["Fintech perks: banks bundle health testing into paid plans", "Fintech Weekly", ["perks", "fintech"], 4],
+    ["Longevity summit coming to London in spring", "Events Desk", ["longevity", "events"], 2, true],
+    ["Celebrity diet trend goes viral", "Gossip Daily", ["celebrity"], 1],
+    ["Pilates studios outpace big-box gyms in growth", "Fitness Business Weekly", ["gyms", "pilates"], 5],
+    ["Sauna and cold plunge venues expand across London", "City Life", ["recovery", "venues"], 6],
   ];
   for (const [title, source, topics, ago, eventLike] of news) {
     await prisma.newsItem.create({
@@ -732,7 +732,7 @@ export async function seedDatabase(prisma: PrismaClient) {
         topics,
         url: `https://example.com/news/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60)}`,
         publishedAt: daysAgo(ago),
-        summary: "Sample news item for the demo feed. Replace with live RSS in Phase 4.",
+        summary: "Illustrative headline for the demo feed, not a real article. Live RSS arrives in Phase 4.",
         isEventLike: Boolean(eventLike),
       },
     });
@@ -746,6 +746,9 @@ export async function seedDatabase(prisma: PrismaClient) {
     ["Creator cook-along with Arc nutritionist", "Live cook-along using marker-driven recipes.", "MARKETING"],
   ];
   for (const [title, body, kind] of ideas) await prisma.idea.create({ data: { title, body, kind } });
+
+  // Demo data is loaded: show the prototype labels (banner and partner update files).
+  await prisma.setting.upsert({ where: { key: "demoLabels" }, create: { key: "demoLabels", value: "1" }, update: { value: "1" } });
 
   // Score and rank every commercial model so Negotiation shows numbers straight away.
   const withModels = await prisma.partner.findMany({ include: { commercialModels: true } });
