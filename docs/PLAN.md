@@ -11,7 +11,7 @@
 
 ## Phases
 1. **Foundation (done)**: setup, brand theme, Prisma schema (all models), seed data, Dashboard (Kanban + timeline + key numbers), Archetype (versions, cohorts, AI suggestions), Sourcing (table, filters, add, CSV import, partner page with contacts and outreach timeline), Settings (status, reset sample data), password login, Vercel deploy.
-2. **Deal making**: Briefs (manual + AI with sources and per-field verification), Negotiation (model scoring for both sides, hero + 2 alternatives, internal economics panel, conversation counter), proposal .pptx, contract .docx/PDF, deal conclusion.
+2. **Deal making (done)**: Briefs (manual + AI with sources and per-field verification), Negotiation (model scoring for both sides, hero + 2 alternatives, internal economics panel, conversation counter), proposal .pptx, contract .docx/PDF, deal conclusion.
 3. **Running partnerships**: Tracking, Maintaining (partner update PDF, end recommendation), Analytics with insight cards (minimum data thresholds), Calendar & News with read/not-relevant learning, Launch kit.
 4. **Live integrations**: AI web research, Google Places (paid, ask first), RSS news, membership CSV then API.
 

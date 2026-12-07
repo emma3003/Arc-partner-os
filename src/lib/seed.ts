@@ -1,3 +1,4 @@
+import { scoreModel, partnerFacingSummary, type ModelParams } from "./models";
 import type { PrismaClient, PartnerCategory, Stage, CommercialModelType, OutreachChannel, OutreachOutcome, Relationship } from "@prisma/client";
 
 /**
@@ -443,9 +444,9 @@ export async function seedDatabase(prisma: PrismaClient) {
   // Commercial models for Third Space (used by Negotiation in Phase 2)
   const tsModels: [CommercialModelType, string, object][] = [
     ["PILOT", "1-club 90-day pilot", { length: "90 days", price: 249, minimumVolume: 25 }],
-    ["MEMBER_DISCOUNT", "Members-only rate", { price: 249, discountPct: 17 }],
-    ["REVENUE_SHARE", "Revenue share", { price: 299, revSharePct: 15 }],
-    ["EVENT_SPONSORSHIP", "Dr Misa Fini talk", { feePerMember: 0, length: "1 evening" }],
+    ["MEMBER_DISCOUNT", "Members-only rate", { price: 299, discountPct: 17, length: "12 months" }],
+    ["REVENUE_SHARE", "Revenue share", { price: 299, revSharePct: 15, length: "12 months" }],
+    ["EVENT_SPONSORSHIP", "Dr Misa Fini talk", { price: 299, discountPct: 10, length: "1 evening" }],
   ];
   for (const [type, label, parameters] of tsModels) {
     await prisma.commercialModel.create({ data: { partnerId: thirdSpace.id, type, label, parameters } });
@@ -711,4 +712,18 @@ export async function seedDatabase(prisma: PrismaClient) {
     ["Creator cook-along with Arc nutritionist", "Live cook-along using marker-driven recipes.", "MARKETING"],
   ];
   for (const [title, body, kind] of ideas) await prisma.idea.create({ data: { title, body, kind } });
+
+  // Score and rank every commercial model so Negotiation shows numbers straight away.
+  const withModels = await prisma.partner.findMany({ include: { commercialModels: true } });
+  for (const p of withModels) {
+    const scored = p.commercialModels
+      .map((m) => ({ m, s: scoreModel(m.type, (m.parameters ?? {}) as ModelParams, p.category) }))
+      .sort((a, b) => b.s.overall - a.s.overall);
+    for (const [i, { m, s }] of scored.entries()) {
+      await prisma.commercialModel.update({
+        where: { id: m.id },
+        data: { scores: s, rank: i + 1, partnerFacingSummary: m.partnerFacingSummary ?? partnerFacingSummary(m.type, (m.parameters ?? {}) as ModelParams) },
+      });
+    }
+  }
 }
