@@ -1,0 +1,90 @@
+import { prisma } from "@/lib/db";
+import { BOARD_STAGES, CATEGORIES, CATEGORY_KEYS, STAGES } from "@/lib/constants";
+import { closeAverages, firstContact, LIVE_STAGES, OPEN_STAGES, pipelineValue, projectedClose } from "@/lib/pipeline";
+import { fmtGBP } from "@/lib/format";
+import { KanbanBoard } from "@/components/KanbanBoard";
+import { Timeline } from "@/components/Timeline";
+import { PageHeader, Stat } from "@/components/ui";
+
+export default async function Dashboard() {
+  const partners = await prisma.partner.findMany({ orderBy: [{ priorityRank: { sort: "asc", nulls: "last" } }, { fitScore: "desc" }] });
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const [snapshots, attributed] = await Promise.all([
+    prisma.performanceSnapshot.aggregate({ _sum: { membersAcquired: true }, where: { date: { gte: monthStart } } }),
+    prisma.membershipMetric.aggregate({ _sum: { signups: true }, where: { date: { gte: monthStart }, NOT: { channel: "Unattributed" } } }),
+  ]);
+  const membersThisMonth = (attributed._sum.signups ?? 0) || (snapshots._sum.membersAcquired ?? 0);
+
+  const avgs = closeAverages(partners);
+  const open = partners.filter((p) => OPEN_STAGES.includes(p.stage));
+  const live = partners.filter((p) => LIVE_STAGES.includes(p.stage));
+  const rows = open
+    .filter((p) => p.stage !== "SOURCING" || p.expectedCloseDate)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: p.category,
+      stage: p.stage,
+      start: firstContact(p),
+      end: projectedClose(p, avgs),
+      explicit: Boolean(p.expectedCloseDate),
+    }))
+    .sort((a, b) => a.end.getTime() - b.end.getTime());
+
+  const cards = partners
+    .filter((p) => BOARD_STAGES.includes(p.stage))
+    .map((p) => ({ id: p.id, name: p.name, category: p.category, stage: p.stage, fitScore: p.fitScore, nextStep: p.nextStep }));
+
+  return (
+    <div className="space-y-8">
+      <PageHeader title="Dashboard" subtitle="Your partnership pipeline at a glance. Drag cards between columns to move a partner's stage." />
+
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Open pipeline" value={open.length} hint={`${partners.length} partners in total`} />
+        <Stat label="Live partners" value={live.length} hint="Signed, tracking or maintaining" />
+        <Stat label="Members from partners" value={membersThisMonth} hint="This month (attributed sign-ups)" />
+        <Stat label="Pipeline value" value={fmtGBP(pipelineValue(open))} hint="Weighted year-one revenue (assumptions)" />
+      </section>
+
+      <section className="card">
+        <div className="label mb-3">Partners per stage</div>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(STAGES) as (keyof typeof STAGES)[]).map((s) => {
+            const n = partners.filter((p) => p.stage === s).length;
+            return (
+              <span key={s} className="chip">
+                {STAGES[s].label} <b className="ml-1">{n}</b>
+              </span>
+            );
+          })}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-xl">Pipeline board</h2>
+        <KanbanBoard cards={cards} columns={BOARD_STAGES} />
+        <p className="mt-2 text-xs text-muted">On iPad: press and hold a card for a moment, then drag.</p>
+      </section>
+
+      <section className="card">
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl">Timeline to close</h2>
+          <span className="text-xs text-muted">Solid bars use your expected close date; faded bars are projected from average time-to-close.</span>
+        </div>
+        <div className="mb-4 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          {CATEGORY_KEYS.map((c) => (
+            <span key={c}>
+              <span style={{ color: CATEGORIES[c].color }}>● {CATEGORIES[c].label}</span>{" "}
+              <span className="text-muted">
+                {avgs[c].weeks}w {avgs[c].basis === "history" ? `(from ${avgs[c].n} deals)` : "(assumed)"}
+              </span>
+            </span>
+          ))}
+        </div>
+        <Timeline rows={rows} />
+      </section>
+    </div>
+  );
+}

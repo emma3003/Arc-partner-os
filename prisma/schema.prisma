@@ -1,0 +1,365 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum PartnerCategory {
+  GYM_HEALTH_CLUB
+  EMPLOYER
+  BENEFITS_PLATFORM
+  INSURER
+  FOOD_DRINK_BRAND
+  LIFESTYLE_PERKS
+  DIGITAL_CREATOR
+}
+
+enum PartnerSource {
+  MANUAL
+  AI_SUGGESTED
+  PLACES_API
+}
+
+enum Stage {
+  SOURCING
+  BRIEFING
+  OUTREACH
+  NEGOTIATING
+  SIGNED
+  TRACKING
+  MAINTAINING
+  RENEWED
+  ENDED
+  LOST
+}
+
+enum Relationship {
+  COLD
+  WARM
+  PERSONAL
+}
+
+enum OutreachChannel {
+  LINKEDIN
+  EMAIL
+  INTRO
+  EVENT
+  CALL
+}
+
+enum OutreachOutcome {
+  NO_REPLY
+  REPLIED
+  MEETING
+  DECLINED
+}
+
+enum CommercialModelType {
+  REVENUE_SHARE
+  MEMBER_DISCOUNT
+  AFFILIATE_FEE
+  BULK_SEATS
+  CO_MARKETING
+  EVENT_SPONSORSHIP
+  BUNDLE
+  PILOT
+}
+
+enum ContractStatus {
+  DRAFT
+  SENT
+  SIGNED_ARC
+  SIGNED_BOTH
+}
+
+enum EventType {
+  RUN_CLUB
+  HYROX
+  TALK
+  CONFERENCE
+  NETWORKING
+  AWARDS
+  PARTNER_ACTIVATION
+}
+
+enum NewsStatus {
+  UNREAD
+  READ
+  NOT_RELEVANT
+}
+
+enum MetricSource {
+  CSV
+  API
+}
+
+model Archetype {
+  id          String             @id @default(cuid())
+  name        String
+  description String             @db.Text
+  traits      Json
+  isActive    Boolean            @default(false)
+  version     Int                @default(1)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  versions    ArchetypeVersion[]
+}
+
+model ArchetypeVersion {
+  id          String    @id @default(cuid())
+  archetypeId String
+  archetype   Archetype @relation(fields: [archetypeId], references: [id], onDelete: Cascade)
+  version     Int
+  name        String
+  description String    @db.Text
+  traits      Json
+  createdAt   DateTime  @default(now())
+
+  @@index([archetypeId])
+}
+
+model Partner {
+  id                String          @id @default(cuid())
+  name              String
+  category          PartnerCategory
+  subcategory       String?
+  linkedPartnerIds  String[]        @default([])
+  website           String?
+  location          String?
+  source            PartnerSource   @default(MANUAL)
+  fitScore          Float           @default(0)
+  priorityRank      Int?
+  stage             Stage           @default(SOURCING)
+  stageHistory      Json            @default("[]")
+  expectedCloseDate DateTime?
+  ownerNotes        String?         @db.Text
+  dataIntegration   String?         @db.Text
+  nextStep          String?
+  lostReason        String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  contacts         Contact[]
+  brief            Brief?
+  outreach         Outreach[]
+  conversations    Conversation[]
+  commercialModels CommercialModel[]
+  proposals        Proposal[]
+  contracts        Contract[]
+  deals            Deal[]
+  events           Event[]
+}
+
+model Contact {
+  id            String       @id @default(cuid())
+  partnerId     String
+  partner       Partner      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  name          String?
+  role          String?
+  suggestedRole String?
+  email         String?
+  phone         String?
+  linkedinUrl   String?
+  isPrimary     Boolean      @default(false)
+  relationship  Relationship @default(COLD)
+  toVerify      Boolean      @default(true)
+  notes         String?      @db.Text
+  createdAt     DateTime     @default(now())
+  outreach      Outreach[]
+
+  @@index([partnerId])
+}
+
+model Brief {
+  id                        String   @id @default(cuid())
+  partnerId                 String   @unique
+  partner                   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  introBlurb                String?  @db.Text
+  history                   String?  @db.Text
+  currentAndPastPartners    Json     @default("[]")
+  recentNews                Json     @default("[]")
+  brandPillars              Json     @default("[]")
+  mutualBenefits            Json     @default("{}")
+  risks                     Json     @default("[]")
+  suggestedCommercialModels Json     @default("[]")
+  sources                   Json     @default("[]")
+  verified                  Json     @default("{}")
+  aiGenerated               Boolean  @default(false)
+  updatedAt                 DateTime @updatedAt
+}
+
+model Outreach {
+  id           String          @id @default(cuid())
+  partnerId    String
+  partner      Partner         @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  contactId    String?
+  contact      Contact?        @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  channel      OutreachChannel
+  date         DateTime
+  messageText  String?         @db.Text
+  outcome      OutreachOutcome @default(NO_REPLY)
+  followUpDate DateTime?
+  createdAt    DateTime        @default(now())
+
+  @@index([partnerId])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  partnerId String
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  date      DateTime
+  type      String
+  summary   String   @db.Text
+  nextStep  String?
+  createdAt DateTime @default(now())
+
+  @@index([partnerId])
+}
+
+model CommercialModel {
+  id                   String              @id @default(cuid())
+  partnerId            String
+  partner              Partner             @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  type                 CommercialModelType
+  label                String?
+  parameters           Json                @default("{}")
+  scores               Json                @default("{}")
+  rank                 Int?
+  isHero               Boolean             @default(false)
+  isAlternative        Boolean             @default(false)
+  partnerFacingSummary String?             @db.Text
+  createdAt            DateTime            @default(now())
+
+  @@index([partnerId])
+}
+
+model Proposal {
+  id              String    @id @default(cuid())
+  partnerId       String
+  partner         Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  heroModelId     String?
+  altModelIds     String[]  @default([])
+  files           Json      @default("[]")
+  version         Int       @default(1)
+  sentDate        DateTime?
+  acceptedModelId String?
+  createdAt       DateTime  @default(now())
+
+  @@index([partnerId])
+}
+
+model Contract {
+  id           String         @id @default(cuid())
+  partnerId    String
+  partner      Partner        @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  templateType String
+  agreedTerms  Json           @default("{}")
+  status       ContractStatus @default(DRAFT)
+  files        Json           @default("[]")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([partnerId])
+}
+
+model Deal {
+  id                String                @id @default(cuid())
+  partnerId         String
+  partner           Partner               @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  heroModelType     CommercialModelType?
+  finalTerms        Json                  @default("{}")
+  startDate         DateTime
+  endDate           DateTime?
+  renewalDate       DateTime?
+  successMetrics    Json                  @default("[]")
+  checkInSchedule   Json                  @default("{}")
+  internalEconomics Json                  @default("{}")
+  improvementLog    Json                  @default("[]")
+  createdAt         DateTime              @default(now())
+  snapshots         PerformanceSnapshot[]
+
+  @@index([partnerId])
+}
+
+model PerformanceSnapshot {
+  id              String   @id @default(cuid())
+  dealId          String
+  deal            Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  date            DateTime
+  membersAcquired Int      @default(0)
+  codeRedemptions Int      @default(0)
+  revenue         Float    @default(0)
+  eventsHeld      Int      @default(0)
+  notes           String?  @db.Text
+
+  @@index([dealId])
+}
+
+model Event {
+  id               String    @id @default(cuid())
+  title            String
+  date             DateTime
+  endDate          DateTime?
+  location         String?
+  type             EventType
+  url              String?
+  notes            String?   @db.Text
+  relatedPartnerId String?
+  relatedPartner   Partner?  @relation(fields: [relatedPartnerId], references: [id], onDelete: SetNull)
+  inCalendar       Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+}
+
+model NewsItem {
+  id             String     @id @default(cuid())
+  title          String
+  url            String     @unique
+  source         String
+  publishedAt    DateTime
+  summary        String?    @db.Text
+  topics         String[]   @default([])
+  relevanceScore Float      @default(0)
+  status         NewsStatus @default(UNREAD)
+  isEventLike    Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+}
+
+model NewsWeight {
+  id     String @id @default(cuid())
+  kind   String
+  key    String
+  weight Float  @default(0)
+
+  @@unique([kind, key])
+}
+
+model MembershipMetric {
+  id        String       @id @default(cuid())
+  date      DateTime
+  signups   Int
+  revenue   Float
+  source    MetricSource @default(CSV)
+  channel   String?
+  partnerId String?
+
+  @@index([date])
+}
+
+model Idea {
+  id        String   @id @default(cuid())
+  title     String
+  body      String?  @db.Text
+  kind      String   @default("COMMUNITY")
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String @db.Text
+}
